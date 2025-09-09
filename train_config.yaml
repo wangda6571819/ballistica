@@ -1,0 +1,40 @@
+# DeepSeek 32B LoRA 微调配置文件
+
+# 模型配置
+model_name_or_path: "deepseek-ai/deepseek-llm-32b-instruct"  # 根据实际模型名称修改
+use_4bit: true
+use_8bit: false
+trust_remote_code: true
+
+# 数据配置
+data_path: "./data/train.json"
+max_length: 2048
+
+# LoRA 配置
+lora_r: 8
+lora_alpha: 32
+lora_dropout: 0.1
+lora_target_modules: "q_proj,v_proj,k_proj,o_proj,gate_proj,down_proj,up_proj"
+
+# 训练配置
+output_dir: "./output"
+overwrite_output_dir: true
+num_train_epochs: 3
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 5e-5
+weight_decay: 0.01
+lr_scheduler_type: "cosine"
+warmup_ratio: 0.1
+logging_steps: 10
+save_steps: 500
+save_total_limit: 2
+evaluation_strategy: "no"
+dataloader_pin_memory: false
+fp16: false
+bf16: true
+gradient_checkpointing: true
+remove_unused_columns: false
+optim: "adamw_bnb_8bit"
+seed: 42
+report_to: "none"  # 可以改为 "wandb" 如果要使用wandb记录
