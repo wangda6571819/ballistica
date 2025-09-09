@@ -1,33 +1,211 @@
-<img src="https://files.ballistica.net/ballistica_media/ballistica_logo_half.png" height="50">
+# DeepSeek-32B LORA微调完整解决方案
 
-***bal·lis·tic***: physics of an object in motion; behaving like a projectile.
+这是一个完整的DeepSeek-32B模型LORA微调解决方案，包含硬件配置建议、训练代码、推理脚本和详细的使用指南。
 
-***-ica***: collection of things relating to a specific theme.
+## 📁 文件结构
 
-![](https://github.com/efroemling/ballistica/workflows/CI/badge.svg)
+```
+├── README.md                      # 本文件，项目概览
+├── deepseek32b_lora_setup.md      # 详细硬件配置指南
+├── setup_guide.md                 # 完整安装和使用指南
+├── requirements.txt               # Python依赖包列表
+├── quick_start.sh                 # 快速安装脚本
+├── deepseek32b_lora_training.py   # 完整版训练脚本
+├── simple_lora_train.py           # 简化版训练脚本（推荐新手）
+├── inference.py                   # 模型推理脚本
+└── data/                          # 训练数据目录
+    └── train.json                 # 示例训练数据
+```
 
-The Ballistica project is the foundation for the next generation of [BombSquad](https://www.froemling.net/apps/bombsquad). It debuted with version 1.5 of the game and lays the foundation for some of the big changes coming in 2.0.
+## 🚀 快速开始
 
-[Head to the project wiki to get started](https://github.com/efroemling/ballistica/wiki), or learn more about the project below.
+### 1. 一键安装环境
 
-### Project Goals
-* Cleanup
-  * BombSquad's codebase, and especially its scripting layer, have grown a lot over its lifetime, but not always in a 'designed' way. It was overdue for a major refactoring, which should keep it more maintainable for years to come. Examples of this include breaking up the monstrous twenty-six-thousand-line bsUI.py file into a much cleaner individual subpackages, updating all code from Python 2.7 to the latest 3.X versions, and adding type annotations to the entire codebase.
-* Provide modders and tinkerers with the best possible development environment
-  * I've spent a lot of time incorporating auto-formatters, type-checkers, linters, and smart IDEs into my development workflow and have found them to be an enormous help. By sharing my setup here I hope to make them easily accessible to everyone.
-* Improve transparency
-  * I get a lot of "what's in the next update?" or "how is 2.0 coming?" questions. By working here in the open I hope to make many of these questions unnecessary.
-* Increase community involvement
-  * Provide a single place for tracking issues related to the engine/game
-  * Allow people to submit their own bug fixes or improvements, making myself less of a bottleneck
-  * Migrate modding documentation to this repo's wiki, allowing other modders to add their own bits of wisdom
+```bash
+# 克隆或下载所有文件到本地
+# 运行快速安装脚本
+./quick_start.sh
+```
 
-### Frequently Asked Questions
-* **Q: What's with this new name? Is BombSquad getting renamed?**
-* A: No, BombSquad is still BombSquad. 'Ballistica' is simply the new name for the engine/app-framework. This way it can also be used for other game/app projects without causing confusion (though that is mostly theoretical at this point). As a modder, the biggest changes you will notice is 'ba' prefixes in the API instead of 'bs' and naming that follows Python PEP8 standards (underscores and lowercase instead of camel-case). So `bs.playSound(mySound)` in the old system might look like `ba.playsound(my_sound)` in the new. You may also see the word 'BallisticaCore' show up various places, which in actual releases gets replaced by 'BombSquad'.
+### 2. 开始训练
 
-* **Q: Does this mean BombSquad is open source?**
-* A: Yes and no. All code contained in this repo is MIT licensed and free for use anywhere. This includes game scripts, pipeline tools, and most of the binary engine sources. Anything not directly contained in this repository, however, even if automatically downloaded by build scripts, is still proprietary and cannot be redistributed without explicit consent. This includes assets and game libraries/binaries. So in a nutshell: create and share mods to your heart's content, but please don't distribute your own complete copies of the game without permission. Please email support@froemling.net if you have any questions about this.
+```bash
+# 使用简化版脚本（推荐）
+python simple_lora_train.py
 
-* **Q: Will my existing BombSquad 1.4.x mods still work?**
-* A: Not 'out of the box'. All mods will need to be explicitly updated to work with the new ballistica apis in 1.5+. This may or may not be a significant amount of work depending on the mod. I would highly suggest tinkering around with some of the new features in 1.5 such as type-safe Python and dynamic assets before attempting to port any old mods, as some things are done significantly differently now. You may also want to consider simply sticking with 1.4 builds for a while longer, especially for server duties, since they will remain fully compatible with clients running 1.5. The new ballistica APIs may be changing significantly for at least a while as the dust settles, but they will be worth switching to in the end, I promise!
+# 或使用完整版脚本
+python deepseek32b_lora_training.py \
+    --model_name_or_path deepseek-ai/deepseek-r1-distill-qwen-32b \
+    --data_path ./data/train.json \
+    --output_dir ./output/deepseek32b_lora \
+    --per_device_train_batch_size 1 \
+    --gradient_accumulation_steps 32 \
+    --num_train_epochs 3 \
+    --learning_rate 5e-5 \
+    --bf16 True \
+    --use_4bit True
+```
+
+### 3. 模型推理
+
+```bash
+# 交互式对话
+python inference.py \
+    --base_model deepseek-ai/deepseek-r1-distill-qwen-32b \
+    --lora_model ./output/deepseek32b_lora \
+    --mode chat
+```
+
+## 💻 硬件配置建议
+
+### 推荐配置（性价比之选）
+- **GPU**: NVIDIA RTX 4090 24GB
+- **CPU**: AMD Ryzen 9 7950X3D 或 Intel i9-14900K
+- **内存**: 128GB DDR5-5600
+- **存储**: 1TB PCIe 4.0 SSD + 2TB NVMe SSD
+- **预算**: $8,000-10,000
+
+### 最低配置
+- **GPU**: NVIDIA RTX 4080 Super 16GB
+- **CPU**: Intel i7-13700K
+- **内存**: 64GB DDR4-3200
+- **存储**: 1TB NVMe SSD
+- **预算**: $5,000-6,000
+
+### 专业配置
+- **GPU**: NVIDIA A100 40GB
+- **CPU**: Intel i9-14900K
+- **内存**: 128GB DDR5-5600
+- **存储**: 1TB PCIe 4.0 SSD + 2TB NVMe SSD
+- **预算**: $15,000-20,000
+
+详细配置说明请查看 [`deepseek32b_lora_setup.md`](deepseek32b_lora_setup.md)
+
+## 🔧 核心特性
+
+### 训练优化
+- ✅ **4bit/8bit量化**: 大幅减少显存占用
+- ✅ **梯度检查点**: 进一步节省显存
+- ✅ **混合精度训练**: BF16加速训练
+- ✅ **LORA微调**: 高效参数更新
+- ✅ **FlashAttention**: 优化注意力计算
+
+### 易用性
+- ✅ **一键安装脚本**: 自动检测环境并安装依赖
+- ✅ **简化训练脚本**: 新手友好的训练接口
+- ✅ **交互式推理**: 支持对话模式
+- ✅ **批量推理**: 支持批量处理
+- ✅ **详细文档**: 完整的使用指南
+
+### 兼容性
+- ✅ **多GPU支持**: 支持单卡和多卡训练
+- ✅ **DeepSpeed集成**: 支持大规模分布式训练
+- ✅ **多平台支持**: Linux/Windows/macOS
+- ✅ **云平台适配**: AWS/GCP/Azure
+
+## 📊 性能参考
+
+### 显存使用情况
+| 配置 | 显存占用 | 适用GPU |
+|------|----------|---------|
+| FP16 + LORA | ~45-55GB | A100 40GB+ |
+| INT8 + LORA | ~28-32GB | RTX 3090双卡 |
+| INT4 + LORA | ~18-22GB | RTX 4090 |
+
+### 训练时间估算
+| GPU配置 | 1000样本 | 10000样本 |
+|---------|----------|-----------|
+| RTX 4090 | ~2小时 | ~20小时 |
+| RTX 3090双卡 | ~1.5小时 | ~15小时 |
+| A100 40GB | ~1小时 | ~10小时 |
+
+## 📚 详细文档
+
+- **[硬件配置指南](deepseek32b_lora_setup.md)**: 详细的硬件选择和配置建议
+- **[安装使用指南](setup_guide.md)**: 从环境搭建到模型部署的完整流程
+- **[训练脚本说明](#训练脚本)**: 训练参数和优化技巧
+- **[推理脚本说明](#推理脚本)**: 模型推理和服务化部署
+
+## 🛠 训练脚本
+
+### simple_lora_train.py
+适合新手使用的简化训练脚本，内置合理的默认参数：
+
+```python
+# 主要特性
+- 自动创建示例数据
+- 智能显存优化
+- 简单的参数配置
+- 内置测试功能
+```
+
+### deepseek32b_lora_training.py
+功能完整的专业训练脚本：
+
+```python
+# 主要特性
+- 完整的参数配置
+- 支持多种数据格式
+- 高级优化选项
+- 详细的训练日志
+```
+
+## 🔮 推理脚本
+
+### inference.py
+多功能推理脚本，支持多种使用模式：
+
+```bash
+# 交互式对话
+python inference.py --mode chat
+
+# 单次推理
+python inference.py --mode single --prompt "你的问题"
+
+# 批量推理
+python inference.py --mode batch --input_file questions.json
+```
+
+## ⚠️ 注意事项
+
+1. **显存是关键瓶颈** - 优先考虑GPU显存容量
+2. **训练数据质量很重要** - 确保数据格式正确且质量高
+3. **合理设置训练参数** - 根据硬件配置调整batch size等参数
+4. **监控训练过程** - 及时发现和解决训练问题
+5. **定期保存检查点** - 避免训练中断导致的损失
+
+## 🤝 技术支持
+
+如果您在使用过程中遇到问题，请检查：
+
+1. **环境配置**: 确保Python版本、CUDA版本正确
+2. **依赖安装**: 确保所有依赖包正确安装
+3. **数据格式**: 确保训练数据格式正确
+4. **硬件资源**: 确保显存、内存充足
+5. **网络连接**: 确保可以正常下载模型
+
+## 📈 进阶使用
+
+### 多GPU训练
+```bash
+torchrun --nproc_per_node=2 deepseek32b_lora_training.py [参数]
+```
+
+### DeepSpeed训练
+```bash
+deepspeed deepseek32b_lora_training.py --deepspeed ds_config.json
+```
+
+### 模型合并和部署
+```python
+# 合并LORA权重
+from peft import PeftModel
+base_model = AutoModelForCausalLM.from_pretrained(base_model_path)
+model = PeftModel.from_pretrained(base_model, lora_path)
+merged_model = model.merge_and_unload()
+merged_model.save_pretrained("./merged_model")
+```
+
+---
+
+**祝您训练顺利！如果这个解决方案对您有帮助，请不要忘记⭐收藏！**
